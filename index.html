@@ -149,4 +149,108 @@ function importData(e){let file=e.target.files[0];if(!file)return;let r=new File
 function clearData(){if(!confirm('This permanently clears all records stored by this prototype in this browser. Export a backup first. Continue?'))return;db={records:{},audit:[]};saveDB();render();toast('Local records cleared.')}
 function start(){navBuild();render()}
 start();
-</script></body></html>
+</script>
+  
+/* AAMUSH TECHNOLOGIES — discreet developer attribution */
+.aamush-dev-footer {
+  position: relative;
+  width: 100%;
+  padding: 18px 12px 12px;
+  overflow: hidden;
+  text-align: center;
+  background: transparent;
+  border-top: 1px solid rgba(91, 177, 180, 0.12);
+  color: rgba(164, 190, 197, 0.62);
+  font-family: inherit;
+}
+
+.aamush-dev-footer::before {
+  content: "A";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: Georgia, serif;
+  font-size: 112px;
+  font-weight: 700;
+  color: rgba(65, 161, 165, 0.035);
+  pointer-events: none;
+}
+
+.aamush-dev-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.aamush-dev-logo {
+  width: 23px;
+  height: 23px;
+  margin: 0 auto 5px;
+  border: 1px solid rgba(91, 190, 190, 0.42);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(105, 196, 192, 0.82);
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.aamush-dev-name {
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 500;
+  color: rgba(110, 188, 187, 0.76);
+}
+
+.aamush-dev-email {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  color: rgba(157, 184, 194, 0.68);
+  text-decoration: none;
+}
+
+.aamush-dev-email:hover {
+  color: #72c4c0;
+}
+
+.aamush-dev-signature {
+  margin-top: 8px;
+  font-family: "Segoe Script", "Brush Script MT",
+               "URW Chancery L", cursive;
+  font-size: 19px;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.2px;
+  color: rgba(135, 184, 190, 0.68);
+}
+
+.aamush-dev-role {
+  margin-top: 2px;
+  font-size: 7px;
+  letter-spacing: 1.5px;
+  color: rgba(153, 178, 185, 0.48);
+}
+
+.aamush-dev-credit {
+  margin-top: 9px;
+  font-size: 7px;
+  letter-spacing: 1.2px;
+  color: rgba(133, 169, 177, 0.43);
+}
+
+@media (max-width: 480px) {
+  .aamush-dev-footer {
+    padding: 14px 8px 10px;
+  }
+
+  .aamush-dev-signature {
+    font-size: 17px;
+  }
+}
+
+</body>
+</html>
