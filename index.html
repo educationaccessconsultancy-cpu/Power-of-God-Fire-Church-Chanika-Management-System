@@ -87,40 +87,14 @@ min-width:0;
 <script>
 'use strict';
 const STORE='pgfc_chanika_ministry_v1';
-const workspaceRegistry=[
- {id:'dashboard',label:'Command Centre',icon:'⌂',group:'COMMAND',description:'Central administrative overview for Power of God Fire Church.',type:'special'},
- {id:'bishop',label:'Bishop’s Desk',icon:'♔',group:'COMMAND',description:'Executive oversight, strategic direction and confidential leadership briefs.',type:'special'},
- {id:'pulpit',label:'Pulpit Mode',icon:'▤',group:'COMMAND',description:'A focused service and preaching workspace for authorised ministry leaders.',type:'special'},
-
- {id:'leadership',label:'Leadership & Governance',icon:'♙',group:'CHURCH ADMINISTRATION',description:'Church leadership, governance appointments and delegated responsibilities.',type:'register'},
- {id:'members',label:'Membership Registry',icon:'♧',group:'CHURCH ADMINISTRATION',description:'Central member registry and membership lifecycle records.',type:'register'},
- {id:'families',label:'Families & Transfers',icon:'⌂',group:'CHURCH ADMINISTRATION',description:'Household relationships, family records and congregation transfers.',type:'register'},
- {id:'attendance',label:'Attendance',icon:'✓',group:'CHURCH ADMINISTRATION',description:'Worship services, meetings and ministry attendance registers.',type:'register'},
- {id:'ordinances',label:'Baptisms & Marriages',icon:'✧',group:'CHURCH ADMINISTRATION',description:'Baptism, marriage and other approved church ordinance records.',type:'register'},
- {id:'children',label:'Child Presentation',icon:'♧',group:'CHURCH ADMINISTRATION',description:'Child presentation records and related pastoral follow-up.',type:'register'},
-
- {id:'weekly',label:'Weekly Sessions · Mon–Sun',icon:'▤',group:'MINISTRY & SPIRITUAL LIFE',description:'A seven-day ministry timetable for recurring weekly services and special sessions, with day, time, venue and ministry leadership.',type:'register'},
- {id:'departments',label:'Departments & Ministries',icon:'▦',group:'MINISTRY & SPIRITUAL LIFE',description:'Department structures, ministry teams, leaders and activities.',type:'register'},
- {id:'prayer',label:'Prayer & Intercession',icon:'✧',group:'MINISTRY & SPIRITUAL LIFE',description:'Prayer requests, intercession assignments and follow-up with controlled access.',type:'register'},
- {id:'fasting',label:'Fasting & Consecration',icon:'◷',group:'MINISTRY & SPIRITUAL LIFE',description:'Fasting programmes, consecration periods and participation records.',type:'register'},
- {id:'mountain',label:'Prayer Mountain',icon:'⌃',group:'MINISTRY & SPIRITUAL LIFE',description:'Prayer Mountain schedules, sessions, teams and attendance.',type:'register'},
- {id:'pastoral',label:'Pastoral Care',icon:'♡',group:'MINISTRY & SPIRITUAL LIFE',description:'Restricted pastoral support records. Access must be limited to authorised pastoral personnel.',type:'register'},
- {id:'discipleship',label:'Discipleship',icon:'✦',group:'MINISTRY & SPIRITUAL LIFE',description:'Discipleship pathways, classes, mentors and learner progress.',type:'register'},
-
- {id:'evangelism',label:'Evangelism & Missions',icon:'◎',group:'MISSION & OPERATIONS',description:'Outreach, missions, evangelism teams and field activities.',type:'register'},
- {id:'projects',label:'Church Projects',icon:'◇',group:'MISSION & OPERATIONS',description:'Church development projects, milestones, budgets and accountability.',type:'register'},
- {id:'finance',label:'Finance & Pledges',icon:'◈',group:'MISSION & OPERATIONS',description:'Income, expenditure, pledges and financial accountability.',type:'register'},
- {id:'hr',label:'Human Resources',icon:'♙',group:'MISSION & OPERATIONS',description:'Staff, volunteers, roles, service assignments and personnel records.',type:'register'},
- {id:'operations',label:'Operations',icon:'⚙',group:'MISSION & OPERATIONS',description:'Facilities, service logistics, assets and operational tasks.',type:'register'},
- {id:'reports',label:'Reports & Analytics',icon:'▥',group:'MISSION & OPERATIONS',description:'Operational summaries and reports based on records entered into this prototype.',type:'special'},
-
- {id:'audit',label:'Audit & Records',icon:'⌕',group:'GOVERNANCE',description:'Administrative activity log and record accountability.',type:'special'},
- {id:'settings',label:'Settings & Data',icon:'⚙',group:'GOVERNANCE',description:'Local data management, backup and application settings.',type:'special'}
+const groups=[
+ {label:'COMMAND',items:[['dashboard','⌂','Command Centre'],['bishop','♔',"Bishop’s Desk"],['pulpit','▤','Pulpit Mode']]},
+ {label:'CHURCH ADMINISTRATION',items:[['leadership','♙','Leadership & Governance'],['members','♧','Membership Registry'],['families','⌂','Families & Transfers'],['attendance','✓','Attendance'],['ordinances','✧','Baptisms & Marriages'],['children','♧','Child Presentation']]},
+ {label:'MINISTRY & SPIRITUAL LIFE',items:[['weekly','▤','Weekly Sessions · Mon–Sun'],['departments','▦','Departments & Ministries'],['prayer','✧','Prayer & Intercession'],['fasting','◷','Fasting & Consecration'],['mountain','⌃','Prayer Mountain'],['pastoral','♡','Pastoral Care'],['discipleship','✦','Discipleship']]},
+ {label:'MISSION & OPERATIONS',items:[['evangelism','◎','Evangelism & Missions'],['projects','◇','Church Projects'],['finance','◈','Finance & Pledges'],['hr','♙','Human Resources'],['operations','⚙','Operations'],['reports','▥','Reports & Analytics']]},
+ {label:'GOVERNANCE',items:[['audit','⌕','Audit & Records'],['settings','⚙','Settings & Data']]}
 ];
-
-const workspaceById=Object.fromEntries(workspaceRegistry.map(w=>[w.id,w]));
-const navigationGroups=[...new Set(workspaceRegistry.map(w=>w.group))];
-let expandedGroups=new Set(navigationGroups);
+const descriptions={weekly:'A seven-day ministry timetable for recurring weekly services and special sessions, with day, time, venue and ministry leadership.',bishop:'Executive oversight, strategic direction and confidential leadership briefs.',pulpit:'A focused service and preaching workspace for authorised ministry leaders.',leadership:'Church leadership, governance appointments and delegated responsibilities.',members:'Central member registry and membership lifecycle records.',families:'Household relationships, family records and congregation transfers.',attendance:'Worship services, meetings and ministry attendance registers.',ordinances:'Baptism, marriage and other approved church ordinance records.',children:'Child presentation records and related pastoral follow-up.',departments:'Department structures, ministry teams, leaders and activities.',prayer:'Prayer requests, intercession assignments and follow-up with controlled access.',fasting:'Fasting programmes, consecration periods and participation records.',mountain:'Prayer Mountain schedules, sessions, teams and attendance.',pastoral:'Restricted pastoral support records. Access must be limited to authorised pastoral personnel.',discipleship:'Discipleship pathways, classes, mentors and learner progress.',evangelism:'Outreach, missions, evangelism teams and field activities.',projects:'Church development projects, milestones, budgets and accountability.',finance:'Income, expenditure, pledges and financial accountability.',hr:'Staff, volunteers, roles, service assignments and personnel records.',operations:'Facilities, service logistics, assets and operational tasks.',reports:'Operational summaries and reports based on records entered into this prototype.',audit:'Administrative activity log and record accountability.',settings:'Local data management, backup and application settings.',virtual:'Virtual ministry participation and online meeting coordination.'};
 let db=loadDB(),active='dashboard',formType='';
 function loadDB(){try{return JSON.parse(localStorage.getItem(STORE))||{records:{},audit:[]}}catch(e){return{records:{},audit:[]}}}
 function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
