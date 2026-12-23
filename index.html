@@ -101,7 +101,13 @@ const descriptions={weekly:'A seven-day ministry timetable for recurring weekly 
 let db=loadDB(),active='dashboard',formType='';
 function loadDB(){try{return JSON.parse(localStorage.getItem(STORE))||{records:{},audit:[]}}catch(e){return{records:{},audit:[]}}}
 function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
-function records(k){return db.records[k]||[]}
+function makeLeadershipId(){
+ let id;
+ do{
+  id='LDR-'+Date.now()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ }while(records('leadership').some(r=>r._id===id));
+ return id;
+}
 function log(action,detail){db.audit.unshift({action,detail,at:new Date().toISOString()});db.audit=db.audit.slice(0,300);saveDB()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
