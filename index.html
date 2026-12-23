@@ -109,6 +109,16 @@ function makeLeadershipId(){
  }while(records('leadership').some(r=>r._id===id));
  return id;
 }
+  function ensureLeadershipIds(){
+ let changed=false;
+ records('leadership').forEach(r=>{
+  if(!r._id){
+   r._id=makeLeadershipId();
+   changed=true;
+  }
+ });
+ if(changed)saveDB();
+  }
 function log(action,detail){db.audit.unshift({action,detail,at:new Date().toISOString()});db.audit=db.audit.slice(0,300);saveDB()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
