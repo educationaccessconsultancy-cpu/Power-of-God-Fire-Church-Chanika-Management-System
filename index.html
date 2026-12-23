@@ -176,7 +176,7 @@ function render(){
   window.vpDelete=function(id){
    if(!confirm('Delete this meeting record?'))return;
    db.records.virtual=db.records.virtual.filter(m=>m.id!==id);
-   log('Meeting deleted','Virtual Participation');
+   log('Meeting deleted','Virtal Participation');
    render();
    toast('Meeting record deleted.');
   };
@@ -452,7 +452,11 @@ function filterTable(input){let q=input.value.toLowerCase();input.closest('.pane
 function exportData(){let blob=new Blob([JSON.stringify({application:'Power of God Fire Church Ministry Command Centre',version:'1.0',exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='power-of-god-fire-church-backup.json';a.click();URL.revokeObjectURL(a.href);log('Data exported','Local JSON backup');toast('Backup prepared.')}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);let incoming=obj.data||obj;if(!incoming.records||!incoming.audit)throw Error('Invalid backup structure');if(!confirm('Importing replaces the current local prototype records. Continue?'))return;db=incoming;saveDB();render();toast('Backup imported.')}catch(err){alert('Import failed: '+err.message)}};r.readAsText(file)}
 function clearData(){if(!confirm('This permanently clears all records stored by this prototype in this browser. Export a backup first. Continue?'))return;db={records:{},audit:[]};saveDB();render();toast('Local records cleared.')}
-function start(){navBuild();render()}
+function start(){
+ ensureLeadershipIds();
+ navBuild();
+ render();
+}
 start();
 </script>
   </body>
