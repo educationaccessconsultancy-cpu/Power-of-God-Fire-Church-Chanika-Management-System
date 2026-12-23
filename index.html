@@ -140,7 +140,292 @@ function weeklyPage(){const days=['Monday','Tuesday','Wednesday','Thursday','Fri
 function reports(){let total=Object.values(db.records).reduce((n,a)=>n+a.length,0);return `${pageHead('Reports & Analytics','Summaries reflect only records entered into this browser.')}<div class="grid metrics">${metric('TOTAL RECORDS',total,'Across all active registers','▥')}${metric('MEMBERS',records('members').length,'Membership registry','♧')}${metric('PROJECTS',records('projects').length,'Project register','◇')}${metric('AUDIT EVENTS',db.audit.length,'Local activity events','⌕')}</div><section class="panel"><div class="panel-head"><h3>Register overview</h3><button class="btn" onclick="exportData()">Export data</button></div><div class="list">${Object.entries(db.records).map(([k,v])=>`<div class="list-row"><span>${esc(configs[k]?.title||k)}</span><b>${v.length}</b></div>`).join('')||'<div class="empty-state">No records available.</div>'}</div></section>`}
 function settings(){return `${pageHead('Settings & Data','Local prototype configuration and data portability.')}<div class="notice">Data is stored in this browser using localStorage. Clearing browser data may permanently remove records. Export backups regularly. This is not a production security or backup system.</div><section class="panel"><div class="panel-head"><h3>Data management</h3></div><div class="actions"><button class="btn primary" onclick="exportData()">Export JSON backup</button><label class="btn" for="importFile">Import JSON backup</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"><button class="btn danger" onclick="clearData()">Clear local records</button></div></section><section class="panel"><div class="panel-head"><h3>Deployment and governance status</h3></div><div class="list">${[['Application identity','Power of God Fire Church — Chanika'],['Presiding Bishop','Bishop Dankton'],['Version','1.0 foundation prototype'],['Storage','Browser localStorage'],['Authentication','Not implemented'],['Role-based access','Not implemented'],['Central database','Not connected'],['Branch synchronisation','Not implemented'],['Pastoral confidentiality','Policy requirement; technical controls pending'],['Bible content','Licensed source required before integration']].map(x=>`<div class="list-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div></section>`}
 function audit(){return `${pageHead('Audit & Records','Local record of actions performed in this browser.')}<section class="panel">${db.audit.length?`<div class="list">${db.audit.map(x=>`<div class="list-row"><span><b>${esc(x.action)}</b><br><span class="muted">${esc(x.detail)}</span></span><span class="muted">${new Date(x.at).toLocaleString()}</span></div>`).join('')}</div>`:'<div class="empty-state">No audit events recorded.</div>'}</section>`}
-function render(){let html=active==='dashboard'?dashboard():active==='weekly'?weeklyPage():configs[active]?registry(active):active==='reports'?reports():active==='settings'?settings():active==='audit'?audit():modulePage(active);document.getElementById('view').innerHTML=html;}
+
+function render(){
+ if(active==='virtual'){
+  if(!db.records.virtual)db.records.virtual=[];
+
+  const meetings=db.records.virtual;
+  const now=new Date();
+  const upcoming=meetings.filter(m=>new Date(m.date+'T'+m.time)>=now);
+  const platforms=['Zoom','Google Meet','Microsoft Teams'];
+
+  const platformColors={
+   'Zoom':'#3266a8',
+   'Google Meet':'#18794e',
+   'Microsoft Teams':'#6264a7'
+  };
+
+  window.vpDelete=function(id){
+   if(!confirm('Delete this meeting record?'))return;
+   db.records.virtual=db.records.virtual.filter(m=>m.id!==id);
+   log('Meeting deleted','Virtual Participation');
+   render();
+   toast('Meeting record deleted.');
+  };
+
+  window.vpJoin=function(id){
+   const m=db.records.virtual.find(x=>x.id===id);
+   if(!m)return;
+   try{
+    const u=new URL(m.link);
+    if(u.protocol!=='https:')throw Error('Invalid link');
+    window.open(u.href,'_blank','noopener,noreferrer');
+    log('Meeting link opened',m.title+' · '+m.platform);
+   }catch(e){
+    toast('Meeting link is invalid.');
+   }
+  };
+
+  const rows=meetings.slice().sort((a,b)=>
+   (a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)
+  );
+
+  const cards=platforms.map(p=>`
+   <div class="metric">
+    <div class="metric-top">
+     <span>${p}</span>
+     <span class="metric-icon">▣</span>
+    </div>
+    <strong>${meetings.filter(m=>m.platform===p).length}</strong>
+    <small>Registered meetings</small>
+   </div>
+  `).join('');
+
+  const table=rows.length?`
+   <div class="table-wrap">
+    <table>
+     <thead><tr>
+      <th>Meeting</th><th>Platform</th>
+      <th>Date</th><th>Time</th>
+      <th>Organiser</th><th>Status</th><th>Actions</th>
+     </tr></thead>
+     <tbody>
+      ${rows.map(m=>{
+       const started=new Date(m.date+'T'+m.time);
+       const status=started>=now?'Scheduled':'Past';
+       return `<tr>
+        <td><b>${esc(m.title)}</b></td>
+        <td>${esc(m.platform)}</td>
+        <td>${esc(m.date)}</td>
+        <td>${esc(m.time)}</td>
+        <td>${esc(m.organiser||'—')}</td>
+        <td><span class="pill ${status==='Scheduled'?'green':'gold'}">${status}</span></td>
+        <td>
+         <div class="actions">
+          <button class="btn primary" onclick="vpJoin('${m.id}')">Join Live Session</button>
+          <button class="btn danger" onclick="vpDelete('${m.id}')">Delete</button>
+         </div>
+        </td>
+       </tr>`;
+      }).join('')}
+     </tbody>
+    </table>
+   </div>
+  `:`<div class="empty-state">No virtual meetings registered. Use the form above to schedule the first meeting.</div>`;
+
+  document.getElementById('view').innerHTML=`
+   ${pageHead(
+    'Virtual Participation',
+    'Schedule, manage and join church meetings through approved external video-conferencing platforms.'
+   )}
+
+   <section class="hero">
+    <div>
+     <div class="eyebrow">POWER OF GOD FIRE CHURCH</div>
+     <h3>Virtual Ministry Participation</h3>
+     <p>Coordinate online meetings, leadership engagements, prayer sessions and ministry gatherings using Zoom, Google Meet or Microsoft Teams.</p>
+    </div>
+    <div class="hero-tag">
+     EXTERNAL MEETING INTEGRATION<br>
+     VIRTUAL PARTICIPATION · PHASE 1
+    </div>
+   </section>
+
+   <div class="grid metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    ${metric('TOTAL MEETINGS',meetings.length,'Registered sessions','▣')}
+    ${metric('UPCOMING',upcoming.length,'Future scheduled sessions','◷')}
+    ${metric('PAST MEETINGS',meetings.length-upcoming.length,'Previous sessions','✓')}
+    ${metric('PLATFORMS',3,'Supported providers','◎')}
+   </div>
+
+   <div class="grid metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    ${cards}
+   </div>
+
+   <section class="panel">
+    <div class="panel-head">
+     <h3>Register and Schedule a Meeting</h3>
+     <span>New meeting</span>
+    </div>
+
+    <div class="notice">
+     Select the meeting platform, enter its externally generated meeting link and specify the approved meeting date and time. The church system manages the meeting record but does not host the video conference.
+    </div>
+
+    <form id="vpMeetingForm">
+     <div class="form-grid">
+
+      <div class="field">
+       <label>Meeting title *</label>
+       <input name="title" required maxlength="120"
+        placeholder="e.g. Church Leadership Meeting">
+      </div>
+
+      <div class="field">
+       <label>Meeting platform *</label>
+       <select name="platform" required>
+        ${platforms.map(p=>`<option value="${p}">${p}</option>`).join('')}
+       </select>
+      </div>
+
+      <div class="field full">
+       <label>External meeting link *</label>
+       <input name="link" type="url" required
+        placeholder="https://...">
+       <small class="muted">Paste the meeting invitation URL generated by the selected provider.</small>
+      </div>
+
+      <div class="field">
+       <label>Meeting date *</label>
+       <input name="date" type="date" required
+        min="${now.toLocaleDateString('en-CA')}">
+      </div>
+
+      <div class="field">
+       <label>Meeting time *</label>
+       <input name="time" type="time" required>
+      </div>
+
+      <div class="field">
+       <label>Organiser / responsible leader</label>
+       <input name="organiser" maxlength="100"
+        placeholder="Name or ministry office">
+      </div>
+
+      <div class="field">
+       <label>Meeting category</label>
+       <select name="category">
+        <option>Leadership meeting</option>
+        <option>Pastoral meeting</option>
+        <option>Prayer and intercession</option>
+        <option>Department meeting</option>
+        <option>Ministry training</option>
+        <option>Administrative meeting</option>
+        <option>Other</option>
+       </select>
+      </div>
+
+      <div class="field full">
+       <label>Meeting description / instructions</label>
+       <textarea name="notes" maxlength="1000"
+        placeholder="Enter relevant meeting information and participation instructions."></textarea>
+      </div>
+
+     </div>
+
+     <div class="actions" style="margin-top:16px">
+      <button class="btn primary" type="submit">Save Meeting Schedule</button>
+      <button class="btn" type="reset">Clear Form</button>
+     </div>
+    </form>
+   </section>
+
+   <section class="panel">
+    <div class="panel-head">
+     <h3>Registered Meetings</h3>
+     <span>${meetings.length} meeting(s)</span>
+    </div>
+    ${table}
+   </section>
+
+   <section class="panel">
+    <div class="panel-head">
+     <h3>Platform Information</h3>
+     <span>External integration</span>
+    </div>
+    <div class="grid module-grid">
+     <div class="module-card">
+      <div class="symbol" style="color:#3266a8">Z</div>
+      <h3>Zoom</h3>
+      <p>Register and join externally scheduled Zoom meetings.</p>
+     </div>
+     <div class="module-card">
+      <div class="symbol" style="color:#18794e">G</div>
+      <h3>Google Meet</h3>
+      <p>Register and join Google Meet sessions.</p>
+     </div>
+     <div class="module-card">
+      <div class="symbol" style="color:#6264a7">T</div>
+      <h3>Microsoft Teams</h3>
+      <p>Register and join Microsoft Teams meetings.</p>
+     </div>
+    </div>
+   </section>
+
+   <div class="notice">
+    <b>Implementation boundary:</b> This phase provides meeting registration, scheduling, local record storage, audit logging and external meeting links. Native video/audio conferencing, automatic calendar synchronisation and provider API integrations are not included.
+   </div>
+  `;
+
+  document.getElementById('vpMeetingForm').addEventListener('submit',function(e){
+   e.preventDefault();
+
+   const data=Object.fromEntries(new FormData(this).entries());
+
+   try{
+    const url=new URL(data.link);
+    if(url.protocol!=='https:')throw Error('HTTPS required');
+
+    const allowed={
+     'Zoom':['zoom.us'],
+     'Google Meet':['meet.google.com'],
+     'Microsoft Teams':['teams.microsoft.com','teams.live.com']
+    };
+
+    const host=url.hostname.toLowerCase();
+    const valid=allowed[data.platform].some(domain=>
+     host===domain||host.endsWith('.'+domain)
+    );
+
+    if(!valid){
+     alert('The meeting link does not match the selected platform. Please check the provider and URL.');
+     return;
+    }
+
+    const meeting={
+     ...data,
+     id:'VP-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+     created:new Date().toISOString()
+    };
+
+    if(!db.records.virtual)db.records.virtual=[];
+    db.records.virtual.push(meeting);
+
+    log('Meeting scheduled',meeting.title+' · '+meeting.platform);
+
+    render();
+    toast('Meeting scheduled successfully.');
+
+   }catch(err){
+    alert('Please provide a valid HTTPS meeting link.');
+   }
+  });
+
+  return;
+ }
+
+ let html=active==='dashboard'?dashboard():
+  active==='weekly'?weeklyPage():
+  configs[active]?registry(active):
+  active==='reports'?reports():
+  active==='settings'?settings():
+  active==='audit'?audit():
+  modulePage(active);
+
+ document.getElementById('view').innerHTML=html;
+}
+
 function openForm(id){formType=id;let c=configs[id];document.getElementById('modalTitle').textContent='Add record · '+c.title;document.getElementById('modalBody').innerHTML=`<div class="form-grid">${c.fields.map(fieldHTML).join('')}</div>`;document.getElementById('modalBackdrop').classList.add('show')}
 function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
 function backdropClose(e){if(e.target.id==='modalBackdrop')closeModal()}
